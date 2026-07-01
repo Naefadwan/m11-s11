@@ -73,6 +73,10 @@ async def run_level(
     requests_per_level: int,
 ) -> LoadLevelResult:
     """Drive `requests_per_level` requests at `concurrency` in-flight."""
+    if concurrency <= 0:
+        raise ValueError(f"concurrency must be positive, got {concurrency}")
+    if requests_per_level < 0:
+        raise ValueError(f"requests_per_level must be non-negative, got {requests_per_level}")
     semaphore = asyncio.Semaphore(concurrency)
 
     async def bounded_request(client: httpx.AsyncClient) -> tuple[float, bool]:

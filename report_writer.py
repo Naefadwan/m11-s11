@@ -34,6 +34,29 @@ def load_results(path: str) -> list[dict[str, Any]]:
     results = data["results"]
     if not isinstance(results, list):
         raise ValueError(f"'results' must be a list in {path}")
+    if not results:
+        raise ValueError(f"'results' list is empty in {path}")
+
+    required_fields = ["load_level", "p50_ms", "p95_ms", "p99_ms", "error_rate", "requests_attempted"]
+    for idx, item in enumerate(results):
+        if not isinstance(item, dict):
+            raise ValueError(f"Result item {idx} is not a dict in {path}")
+        for field in required_fields:
+            if field not in item:
+                raise ValueError(f"Result item {idx} missing required field '{field}' in {path}")
+        if not isinstance(item["load_level"], (int, float)):
+            raise ValueError(f"Result item {idx} 'load_level' must be numeric in {path}")
+        if not isinstance(item["p50_ms"], (int, float)):
+            raise ValueError(f"Result item {idx} 'p50_ms' must be numeric in {path}")
+        if not isinstance(item["p95_ms"], (int, float)):
+            raise ValueError(f"Result item {idx} 'p95_ms' must be numeric in {path}")
+        if not isinstance(item["p99_ms"], (int, float)):
+            raise ValueError(f"Result item {idx} 'p99_ms' must be numeric in {path}")
+        if not isinstance(item["error_rate"], (int, float)):
+            raise ValueError(f"Result item {idx} 'error_rate' must be numeric in {path}")
+        if not isinstance(item["requests_attempted"], (int, float)):
+            raise ValueError(f"Result item {idx} 'requests_attempted' must be numeric in {path}")
+
     return results
 
 
@@ -180,6 +203,7 @@ def main() -> None:
     chart_relpath = os.path.relpath(
         args.chart_out, start=os.path.dirname(args.report_out) or "."
     )
+    os.makedirs(os.path.dirname(args.report_out) or ".", exist_ok=True)
     render_report(results, chart_relpath, args.report_out)
     print(f"Wrote {args.report_out} and {args.chart_out}")
 
