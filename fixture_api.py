@@ -42,8 +42,8 @@ LATENCY_FLOOR_S = float(os.environ.get("FIXTURE_LATENCY_FLOOR_S", "0.005"))
 LATENCY_JITTER_S = float(os.environ.get("FIXTURE_LATENCY_JITTER_S", "0.015"))
 
 
-@app.post("/predict")
-async def predict(_: Request) -> dict:
+@app.post("/predict", response_model=None)
+async def predict(_: Request):
     start = time.perf_counter()
     # Simulated work — the floor + jitter are injectable via env vars so
     # the load profile can be reshaped without code changes.
